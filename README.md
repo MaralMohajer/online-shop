@@ -36,4 +36,9 @@ powershell -ExecutionPolicy Bypass -File scripts/verify.ps1
 
 ## Team
 
-Maral Mohajer (`@MaralMohajer`). The second member's name and both student numbers will be added when supplied. Work is divided through personal branches and feature pull requests as required by the phase-two brief.
+| Member | Student number | GitHub / contact |
+| --- | --- | --- |
+| Maral Mohajer | Pending | `@MaralMohajer` |
+| نوا جغتایی | `40223025` | `navajay2018@gmail.com`; GitHub username pending |
+
+Work is divided through personal branches and feature pull requests as required by the phase-two brief.
