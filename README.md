@@ -8,6 +8,14 @@ A Java 17 command-line online shop for the Principles of Software Design course.
 
 Open the Maven project in IntelliJ IDEA and run `org.example.Main`. A JDK 17 or newer is required. The application starts with sample customer and admin accounts defined in `DemoData`.
 
+### Demo admin account
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@shop.com` | `admin1234` |
+
+This account is created when the application starts. All data is kept in memory and resets when the process exits.
+
 From PowerShell, the project can also run without Maven:
 
 ```powershell
