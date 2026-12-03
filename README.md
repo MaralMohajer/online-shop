@@ -1,5 +1,7 @@
 # Online Shop
 
+Repository: https://github.com/MaralMohajer/online-shop
+
 A Java 17 command-line online shop for the Principles of Software Design course. It supports customer accounts, product browsing, carts, checkout, simulated payments, reviews, and admin product and stock management. Data is kept in memory and resets when the process exits.
 
 ## Run
