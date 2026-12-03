@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File scripts/verify.ps1
 
 | Member | Student number | GitHub / contact |
 | --- | --- | --- |
-| Maral Mohajer | Pending | `@MaralMohajer` |
-| نوا جغتایی | `40223025` | `navajay2018@gmail.com`; GitHub username pending |
+| مارال مهاجر | `40213028` | `@MaralMohajer` · `maral.mohajer1991@gmail.com` |
+| نوا جغتایی | `40223025` | `@navavava` · `navajay2018@gmail.com` |
 
-Work is divided through personal branches and feature pull requests as required by the phase-two brief.
+`member-1` is Maral's personal branch and `member-2` is Nava's personal branch. Work is divided through feature pull requests as required by the phase-two brief.
