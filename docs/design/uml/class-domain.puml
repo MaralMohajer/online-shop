@@ -1,0 +1,136 @@
+@startuml
+title Class diagram - domain entities and purchase state
+left to right direction
+set namespaceSeparator none
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F5F9FC
+  BorderColor #32627A
+  ArrowColor #32627A
+  FontColor #183747
+}
+hide circle
+
+package "org.example.model" {
+  class User {
+    - id: String
+    - role: UserRole
+    - addresses: Map
+    - defaultAddressId: String
+    + addAddress(address): String
+    + getAddress(addressId): Address
+    + isAdmin(): boolean
+  }
+  class Address <<record>> {
+    + receiverName: String
+    + phone: PhoneNumber
+    + city: String
+    + streetAddress: String
+  }
+  enum UserRole {
+    CUSTOMER
+    ADMIN
+  }
+  class Category {
+    - id: String
+    - name: String
+    - active: boolean
+    + deactivate(): void
+  }
+  class Product {
+    - id: String
+    - price: Money
+    - stock: int
+    - category: Category
+    - active: boolean
+    + isPurchasable(): boolean
+    + hasStockFor(qty): boolean
+    + sell(qty): void
+  }
+  class Cart {
+    - ownerId: String
+    - items: Map
+    + addProduct(product, qty): void
+    + clear(): void
+  }
+  class CartItem <<record>> {
+    + product: Product
+    + quantity: Quantity
+    + subtotal(): Money
+  }
+  class Order {
+    - id: String
+    - customerId: String
+    - items: List
+    - status: OrderStatus
+    - shippingAddress: Address
+    - payments: List
+    + fromCart(cart): Order
+    + chooseShippingAddress(address): void
+    + recordPayment(payment): void
+    + totalAmount(): Money
+  }
+  class OrderItem <<record>> {
+    + productId: String
+    + productName: String
+    + unitPrice: Money
+    + quantity: Quantity
+    + from(cartItem): OrderItem
+  }
+  class Payment {
+    - orderId: String
+    - amount: Money
+    - status: PaymentStatus
+    - transactionRef: String
+    + isSuccessful(): boolean
+  }
+  class Review {
+    - productId: String
+    - authorId: String
+    - text: String
+  }
+  class Money <<record>> {
+    + amount: BigDecimal
+    + add(other): Money
+    + multiply(qty): Money
+  }
+  class Quantity <<record>> {
+    + value: int
+  }
+  enum OrderStatus {
+    PENDING_PAYMENT
+    PAID
+  }
+  enum PaymentStatus {
+    SUCCESSFUL
+    FAILED
+  }
+}
+
+User "1" *-- "0..*" Address : addresses
+User --> UserRole : role
+Product "0..*" --> "1" Category : category
+Product --> Money : price
+Cart "1" *-- "0..*" CartItem : items
+CartItem --> Product : product
+CartItem --> Quantity : quantity
+Order "1" *-- "1..*" OrderItem : items
+Order "1" *-- "0..*" Payment : payments
+Order "0..*" --> "0..1" Address : shippingAddress
+Order --> OrderStatus : status
+Payment --> PaymentStatus : status
+OrderItem --> Money : unitPrice
+OrderItem --> Quantity : quantity
+
+note bottom of OrderItem
+  Product identity, name and price are copied at checkout.
+  There is no live Product reference in OrderItem.
+end note
+note bottom of Review
+  User and Product are stored by ID only.
+  Order.customerId and Cart.ownerId are IDs too.
+end note
+@enduml
