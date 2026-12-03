@@ -12,6 +12,7 @@ import org.example.model.Payment;
 import org.example.model.User;
 import org.example.service.AuthService;
 import org.example.service.OrderService;
+import org.example.service.OrderPaymentService;
 import org.example.service.UserService;
 
 /**
@@ -21,6 +22,7 @@ public class OrderCli {
 
     private final AuthService authService;
     private final OrderService orderService;
+    private final OrderPaymentService orderPaymentService;
     private final UserService userService;
     private final AccountCli accountCli;
     private final InputReader inputReader;
@@ -29,15 +31,18 @@ public class OrderCli {
      * Creates the screens.
      *
      * @param authService  provides the logged-in customer
-     * @param orderService runs checkout and payment
+     * @param orderService runs checkout and order queries
+     * @param orderPaymentService pays existing orders
      * @param userService  provides the customer's addresses
      * @param accountCli   adds an address during checkout when the customer has none
      * @param inputReader  reads user input
      */
     public OrderCli(AuthService authService, OrderService orderService,
+                    OrderPaymentService orderPaymentService,
                     UserService userService, AccountCli accountCli, InputReader inputReader) {
         this.authService = authService;
         this.orderService = orderService;
+        this.orderPaymentService = orderPaymentService;
         this.userService = userService;
         this.accountCli = accountCli;
         this.inputReader = inputReader;
@@ -127,7 +132,7 @@ public class OrderCli {
     }
 
     private void pay(Order order) {
-        Payment payment = orderService.payOrder(customerId(), order.getId());
+        Payment payment = orderPaymentService.payOrder(customerId(), order.getId());
         if (payment.isSuccessful()) {
             System.out.println("Payment successful (transaction " + payment.getTransactionRef()
                     + "). Your order is now paid.");
