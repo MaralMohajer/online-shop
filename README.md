@@ -31,6 +31,10 @@ Run the dependency-free regression checks with:
 powershell -ExecutionPolicy Bypass -File scripts/verify.ps1
 ```
 
+## Design documentation
+
+The [phase-two design report](docs/design/phase2-design.pdf) contains the final UML diagrams and a summary of the SOLID refactor. Editable PlantUML sources and matching SVG files are in [docs/design/uml](docs/design/uml).
+
 ## Structure
 
 | Path | Contents |
