@@ -7,14 +7,11 @@ import java.util.Map;
 
 import org.example.model.Address;
 import org.example.model.Order;
-import org.example.model.OrderItem;
 import org.example.model.OrderStatus;
-import org.example.model.Payment;
-import org.example.model.Product;
 import org.example.model.User;
 
 /**
- * Runs the checkout and payment use cases and keeps all orders.
+ * Creates and keeps orders, and lets customers and admins find them.
  *
  * <p>A customer can only reach their own orders; someone else's order is reported as not
  * found.
@@ -22,25 +19,18 @@ import org.example.model.User;
 public class OrderService {
 
     private final CartService cartService;
-    private final ProductService productService;
     private final UserService userService;
-    private final PaymentService paymentService;
     private final Map<String, Order> orders;
 
     /**
      * Creates the service.
      *
-     * @param cartService    provides and clears customers' carts
-     * @param productService finds the ordered products
-     * @param userService    provides customers' addresses
-     * @param paymentService charges orders
+     * @param cartService provides and clears customers' carts
+     * @param userService provides customers' addresses
      */
-    public OrderService(CartService cartService, ProductService productService,
-                        UserService userService, PaymentService paymentService) {
+    public OrderService(CartService cartService, UserService userService) {
         this.cartService = cartService;
-        this.productService = productService;
         this.userService = userService;
-        this.paymentService = paymentService;
         this.orders = new LinkedHashMap<>();
     }
 
@@ -103,30 +93,6 @@ public class OrderService {
     }
 
     /**
-     * Pays one of the customer's orders.
-     *
-     * <p>Stock is checked again before charging. On success the sold units are removed from
-     * stock; on failure the order stays waiting for payment so it can be paid again.
-     *
-     * @param customerId the customer id
-     * @param orderId    the order id
-     * @return the payment record, successful or failed
-     * @throws IllegalArgumentException if the order is not found
-     * @throws IllegalStateException    if the order cannot be paid or stock is too low
-     */
-    public Payment payOrder(String customerId, String orderId) {
-        Order order = getCustomerOrder(customerId, orderId);
-        requirePayable(order);
-        order.getItems().forEach(this::requireStillAvailable);
-        Payment payment = paymentService.pay(order);
-        order.recordPayment(payment);
-        if (payment.isSuccessful()) {
-            order.getItems().forEach(this::sellItem);
-        }
-        return payment;
-    }
-
-    /**
      * Returns every order in the shop, newest first, optionally filtered by status.
      *
      * @param admin  the acting user, who must be an admin
@@ -155,27 +121,6 @@ public class OrderService {
         return orders.values().stream()
                 .anyMatch(order -> order.belongsTo(customerId) && order.isPaid()
                         && order.containsProduct(productId));
-    }
-
-    private static void requirePayable(Order order) {
-        if (order.isPaid()) {
-            throw new IllegalStateException("This order is already paid.");
-        }
-        if (!order.canBePaid()) {
-            throw new IllegalStateException("Choose a shipping address before paying.");
-        }
-    }
-
-    private void requireStillAvailable(OrderItem item) {
-        Product product = productService.getProduct(item.productId());
-        if (!product.isPurchasable() || !product.hasStockFor(item.quantity())) {
-            throw new IllegalStateException("Product " + item.productName()
-                    + " is no longer available in the ordered quantity.");
-        }
-    }
-
-    private void sellItem(OrderItem item) {
-        productService.getProduct(item.productId()).sell(item.quantity());
     }
 
     private static Comparator<Order> newestFirst() {
