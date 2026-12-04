@@ -1,0 +1,47 @@
+@startuml
+title Component diagram - in-process Java CLI shop
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam component {
+  BackgroundColor #F5F9FC
+  BorderColor #32627A
+  ArrowColor #32627A
+  FontColor #183747
+}
+
+package "org.example.cli" {
+  component "Terminal UI\nMainMenuCli + *Cli" as UI
+  component "ConsoleNotificationSender" as ConsoleSender
+}
+package "org.example.service" as Services {
+  component "Accounts\nUserService + AuthService\nPasswordResetService" as Accounts
+  component "Catalog + inventory\nCategoryService + ProductService\nInventoryService" as Catalog
+  component "Cart, orders + reviews\nCartService + OrderService\nOrderPaymentService + ReviewService" as Ordering
+  component "PaymentService" as Payment
+  component "SimulatedPaymentGateway" as SimGateway
+  interface "NotificationSender" as NotifyPort
+  interface "PaymentGateway" as PayPort
+}
+package "org.example.model" as Model {
+  component "Domain objects\nUser, Product, Cart, Order, Payment, ..." as Domain
+}
+
+UI --> Accounts : account calls
+UI --> Catalog : product/admin calls
+UI --> Ordering : cart/order calls
+Ordering --> Accounts : user/address lookup
+Ordering --> Catalog : product/stock lookup
+Ordering --> Payment : pay
+Accounts ..> NotifyPort : requires
+ConsoleSender ..|> NotifyPort : provides
+Payment ..> PayPort : requires
+SimGateway ..|> PayPort : provides
+Services ..> Model : uses domain types
+
+legend bottom
+  Main constructs and wires these components; DemoData seeds in-memory state.
+  The gateway and notification sender are simulated local implementations.
+endlegend
+@enduml

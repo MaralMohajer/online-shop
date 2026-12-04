@@ -1,0 +1,33 @@
+@startuml
+title Deployment diagram - local command-line execution
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam node {
+  BackgroundColor #F5F9FC
+  BorderColor #32627A
+  FontColor #183747
+}
+skinparam artifact {
+  BackgroundColor #FFF9ED
+  BorderColor #986A27
+  FontColor #5B431E
+}
+
+node "Student's computer\n<<device>>" as Computer {
+  node "Operating system\n<<executionEnvironment>>" as OS {
+    node "Terminal process\n<<executionEnvironment>>" as Terminal
+    node "Java 17 JVM\n<<executionEnvironment>>" as JVM {
+      artifact "Compiled org.example classes\n(Main, cli, service, model)" as Classes
+    }
+  }
+}
+Terminal --> JVM : keyboard input / console output
+
+legend bottom
+  User, catalog, cart and order state live in JVM Maps and Lists and disappear at exit.
+  DemoData seeds them at startup. Payment and notification are local simulations.
+  There is no database, web server or remote payment node.
+endlegend
+@enduml
