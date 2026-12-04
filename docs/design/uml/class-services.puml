@@ -1,0 +1,116 @@
+@startuml
+title Class diagram - service responsibilities and dependencies
+left to right direction
+set namespaceSeparator none
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F5F9FC
+  BorderColor #32627A
+  ArrowColor #32627A
+  FontColor #183747
+}
+hide circle
+
+package "org.example.service" {
+  class UserService {
+    - users: Map
+    + registerCustomer(...): User
+    + registerAdmin(...): User
+    + getById(userId): User
+  }
+  class AuthService {
+    - currentUser: User
+    + login(contact, password): User
+    + requireLoggedIn(): User
+  }
+  class PasswordResetService {
+    - resetCodes: Map
+    + requestPasswordReset(contact): void
+    + resetPassword(...): void
+  }
+  class PasswordHasher {
+    + hash(rawPassword): String
+  }
+  interface NotificationSender {
+    + send(contact, message): void
+  }
+  class CategoryService {
+    - categories: Map
+    + getActiveCategory(id): Category
+  }
+  class ProductService {
+    - products: Map
+    + getProduct(id): Product
+    + createProduct(...): Product
+  }
+  class InventoryService {
+    - stockHistory: List
+    + changeStock(admin, id, delta): StockChange
+  }
+  class CartService {
+    - carts: Map
+    + getCart(customerId): Cart
+    + clearCart(customerId): void
+  }
+  class OrderService {
+    - orders: Map
+    + checkout(customerId): Order
+    + chooseShippingAddress(...): void
+    + getCustomerOrder(...): Order
+  }
+  class OrderPaymentService {
+    + payOrder(customerId, orderId): Payment
+  }
+  class PaymentService {
+    + pay(order): Payment
+  }
+  interface PaymentGateway {
+    + charge(orderId, amount): PaymentResult
+  }
+  class SimulatedPaymentGateway {
+    - successRate: double
+    + charge(orderId, amount): PaymentResult
+  }
+  class ReviewService {
+    - reviews: Map
+    + submitReview(...): Review
+    + rateProduct(...): void
+  }
+}
+package "org.example.cli" {
+  class ConsoleNotificationSender {
+    + send(contact, message): void
+  }
+}
+
+AuthService --> UserService
+AuthService --> PasswordHasher
+UserService --> PasswordHasher
+PasswordResetService --> UserService
+PasswordResetService --> NotificationSender
+ConsoleNotificationSender ..|> NotificationSender
+ProductService --> CategoryService
+InventoryService --> ProductService
+CartService --> ProductService
+OrderService --> CartService
+OrderService --> UserService
+OrderPaymentService --> OrderService
+OrderPaymentService --> ProductService
+OrderPaymentService --> PaymentService
+PaymentService --> PaymentGateway
+SimulatedPaymentGateway ..|> PaymentGateway
+ReviewService --> ProductService
+ReviewService --> OrderService
+
+note bottom of OrderPaymentService
+  Coordinates payment and stock changes;
+  OrderService creates and stores orders.
+end note
+note bottom of PaymentService
+  Depends on the gateway interface.
+  Main injects the simulated implementation.
+end note
+@enduml
