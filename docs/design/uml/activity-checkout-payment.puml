@@ -1,0 +1,52 @@
+@startuml
+title Activity diagram - checkout and payment
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F5F9FC
+  BorderColor #32627A
+  ArrowColor #32627A
+  FontColor #183747
+  DiamondBackgroundColor #E8F1F6
+}
+start
+:OrderCli requires a logged-in customer;
+:OrderService reads the customer's cart;
+if (Cart nonempty and every item available?) then (yes)
+  :Order.fromCart copies item name and price;
+  :OrderService stores PENDING_PAYMENT order;
+  :CartService clears cart;
+else (no)
+  :Report checkout validation error;
+  stop
+endif
+if (Saved shipping address exists?) then (yes)
+else (no)
+  :AccountCli adds an address;
+endif
+:Customer selects an address;
+:OrderService.chooseShippingAddress;
+:OrderCli displays final order total;
+:OrderPaymentService checks ownership,
+payable state and current stock;
+if (Checks pass?) then (yes)
+  :PaymentService asks PaymentGateway
+  to charge the order total;
+  :PaymentService checks approval
+  and exact paid amount;
+  :Order.recordPayment stores attempt;
+  if (Payment confirmed?) then (yes)
+    :Order status becomes PAID;
+    :Product.sell reduces stock
+    for every order item;
+    :Show transaction reference;
+  else (no)
+    :Order remains PENDING_PAYMENT;
+    :Show failure; retry later via
+    Pay a pending order menu;
+  endif
+else (no)
+  :Report payment validation error;
+endif
+stop
+@enduml
