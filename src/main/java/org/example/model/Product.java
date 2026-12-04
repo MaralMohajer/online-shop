@@ -71,11 +71,12 @@ public class Product {
         if (delta == 0) {
             throw new IllegalArgumentException("Stock change must not be zero.");
         }
-        if (stock + delta < 0) {
-            throw new IllegalArgumentException("Cannot remove " + (-delta)
-                    + " units; only " + stock + " in stock. Stock was not changed.");
+        long updatedStock = (long) stock + delta;
+        if (updatedStock < 0 || updatedStock > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Stock change is outside the valid range. "
+                    + "Stock was not changed.");
         }
-        stock += delta;
+        stock = (int) updatedStock;
     }
 
     /**

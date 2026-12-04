@@ -6,6 +6,7 @@ import org.example.model.Email;
 import org.example.model.PhoneNumber;
 import org.example.model.User;
 import org.example.service.AuthService;
+import org.example.service.PasswordResetService;
 import org.example.service.UserService;
 
 /**
@@ -14,19 +15,23 @@ import org.example.service.UserService;
 public class AuthCli {
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
     private final UserService userService;
     private final InputReader inputReader;
 
     /**
      * Creates the screens.
      *
-     * @param authService handles login and password recovery
+     * @param authService handles login and logout
+     * @param passwordResetService handles password recovery
      * @param userService registers customers
      * @param inputReader reads user input
      */
-    public AuthCli(AuthService authService, UserService userService,
+    public AuthCli(AuthService authService, PasswordResetService passwordResetService,
+                   UserService userService,
                    InputReader inputReader) {
         this.authService = authService;
+        this.passwordResetService = passwordResetService;
         this.userService = userService;
         this.inputReader = inputReader;
     }
@@ -73,10 +78,10 @@ public class AuthCli {
     public void resetPassword() {
         System.out.println("-- Reset password --");
         String contact = inputReader.readLine("Registered email or mobile number: ");
-        authService.requestPasswordReset(contact);
+        passwordResetService.requestPasswordReset(contact);
         String code = inputReader.readLine("Reset code: ");
         String newPassword = inputReader.readLine("New password: ");
-        authService.resetPassword(contact, code, newPassword);
+        passwordResetService.resetPassword(contact, code, newPassword);
         System.out.println("Your password was updated. You can now log in.");
     }
 }

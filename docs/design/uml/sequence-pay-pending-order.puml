@@ -1,0 +1,62 @@
+@startuml
+title Bonus sequence diagram - one pending-order payment attempt
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequence {
+  ParticipantBackgroundColor #F5F9FC
+  ParticipantBorderColor #32627A
+  ArrowColor #32627A
+  LifeLineBorderColor #7993A1
+}
+actor Customer
+participant "OrderCli" as CLI
+participant "AuthService" as Auth
+participant "OrderPaymentService" as OPS
+participant "OrderService" as OS
+participant "ProductService" as PS
+participant "PaymentService" as Pay
+participant "PaymentGateway\n(SimulatedPaymentGateway)" as Gateway
+participant "Order" as Order
+participant "Product" as Product
+
+Customer -> CLI : choose Pay a pending order
+CLI -> Auth : requireLoggedIn()
+Auth --> CLI : customer
+CLI -> OS : listCustomerOrders(customerId)
+OS --> CLI : customer orders
+CLI -> CLI : filter PENDING_PAYMENT orders
+Customer -> CLI : select order (address already chosen)
+CLI -> OPS : payOrder(customerId, orderId)
+OPS -> OS : getCustomerOrder(customerId, orderId)
+OS --> OPS : order
+OPS -> Order : isPaid(), canBePaid(), getItems()
+Order --> OPS : payable order and item snapshots
+loop each OrderItem
+  OPS -> PS : getProduct(productId)
+  PS --> OPS : current Product
+  OPS -> Product : isPurchasable(), hasStockFor(qty)
+  Product --> OPS : available
+end
+OPS -> Pay : pay(order)
+Pay -> Order : totalAmount()
+Order --> Pay : total
+Pay -> Gateway : charge(orderId, total)
+Gateway --> Pay : PaymentResult
+Pay -> Pay : validate approval and exact amount
+Pay --> OPS : Payment
+OPS -> Order : recordPayment(payment)
+alt payment successful
+  Order --> OPS : status PAID
+  loop each OrderItem
+    OPS -> PS : getProduct(productId)
+    PS --> OPS : Product
+    OPS -> Product : sell(quantity)
+  end
+  OPS --> CLI : successful Payment
+  CLI --> Customer : show transaction reference
+else payment failed
+  Order --> OPS : status remains PENDING_PAYMENT
+  OPS --> CLI : failed Payment
+  CLI --> Customer : show failure; retry later
+end
+@enduml

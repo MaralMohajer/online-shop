@@ -15,6 +15,7 @@ import org.example.model.StockChange;
 import org.example.model.User;
 import org.example.service.AuthService;
 import org.example.service.CategoryService;
+import org.example.service.InventoryService;
 import org.example.service.OrderService;
 import org.example.service.ProductService;
 
@@ -27,6 +28,7 @@ public class AdminCli {
 
     private final AuthService authService;
     private final ProductService productService;
+    private final InventoryService inventoryService;
     private final CategoryService categoryService;
     private final OrderService orderService;
     private final InputReader inputReader;
@@ -35,16 +37,19 @@ public class AdminCli {
      * Creates the screens.
      *
      * @param authService     provides the logged-in admin
-     * @param productService  manages products and stock
+     * @param productService  manages products
+     * @param inventoryService changes stock and records its history
      * @param categoryService provides categories for new products
      * @param orderService    lists all orders
      * @param inputReader     reads user input
      */
     public AdminCli(AuthService authService, ProductService productService,
-                    CategoryService categoryService, OrderService orderService,
+                    InventoryService inventoryService, CategoryService categoryService,
+                    OrderService orderService,
                     InputReader inputReader) {
         this.authService = authService;
         this.productService = productService;
+        this.inventoryService = inventoryService;
         this.categoryService = categoryService;
         this.orderService = orderService;
         this.inputReader = inputReader;
@@ -69,7 +74,7 @@ public class AdminCli {
         User admin = authService.requireAdmin();
         Product product = chooseProduct(productService.listAllProducts(admin));
         int delta = inputReader.readInt("Change (positive to add, negative to remove): ");
-        StockChange change = productService.changeStock(admin, product.getId(), delta);
+        StockChange change = inventoryService.changeStock(admin, product.getId(), delta);
         System.out.println("Stock of " + product.getName() + " is now "
                 + change.stockAfter() + ".");
     }

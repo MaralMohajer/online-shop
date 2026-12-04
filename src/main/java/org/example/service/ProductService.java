@@ -1,7 +1,5 @@
 package org.example.service;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,13 +9,12 @@ import org.example.model.Product;
 import org.example.model.ProductDetails;
 import org.example.model.ProductFilter;
 import org.example.model.ProductSortType;
-import org.example.model.StockChange;
 import org.example.model.User;
 
 /**
  * Manages the product catalogue: browsing for customers and management for admins.
  *
- * <p>Customers only ever see active products. Every stock change is recorded.
+ * <p>Customers only ever see active products.
  */
 public class ProductService {
 
@@ -26,7 +23,6 @@ public class ProductService {
 
     private final CategoryService categoryService;
     private final Map<String, Product> products;
-    private final List<StockChange> stockHistory;
 
     /**
      * Creates the service.
@@ -36,7 +32,6 @@ public class ProductService {
     public ProductService(CategoryService categoryService) {
         this.categoryService = categoryService;
         this.products = new LinkedHashMap<>();
-        this.stockHistory = new ArrayList<>();
     }
 
     /**
@@ -161,10 +156,11 @@ public class ProductService {
      * @param initialStock the starting stock
      * @return the new product
      * @throws IllegalStateException    if the user is not an admin
-     * @throws IllegalArgumentException if the details are invalid or the stock is negative
+     * @throws IllegalArgumentException if the details, category or stock are invalid
      */
     public Product createProduct(User admin, ProductDetails details, int initialStock) {
         requireAdmin(admin);
+        requireActiveCategory(details);
         Product product = new Product(details, initialStock);
         products.put(product.getId(), product);
         return product;
@@ -177,32 +173,12 @@ public class ProductService {
      * @param productId the product id
      * @param details   the new information
      * @throws IllegalStateException    if the user is not an admin
-     * @throws IllegalArgumentException if the product is unknown or the details are invalid
+     * @throws IllegalArgumentException if the product, details or category are invalid
      */
     public void updateProduct(User admin, String productId, ProductDetails details) {
         requireAdmin(admin);
+        requireActiveCategory(details);
         getProduct(productId).updateDetails(details);
-    }
-
-    /**
-     * Increases or decreases a product's stock and records the change.
-     *
-     * @param admin     the acting user, who must be an admin
-     * @param productId the product id
-     * @param delta     the change; positive to add, negative to remove
-     * @return the recorded change
-     * @throws IllegalStateException    if the user is not an admin
-     * @throws IllegalArgumentException if the product is unknown, the delta is zero or the
-     *     stock would become negative
-     */
-    public StockChange changeStock(User admin, String productId, int delta) {
-        requireAdmin(admin);
-        Product product = getProduct(productId);
-        product.changeStock(delta);
-        StockChange change = new StockChange(productId, delta, product.getStock(),
-                admin.getId(), LocalDateTime.now());
-        stockHistory.add(change);
-        return change;
     }
 
     /**
@@ -230,21 +206,16 @@ public class ProductService {
         getProduct(productId).deactivate();
     }
 
-    /**
-     * Returns every recorded stock change.
-     *
-     * @param admin the acting user, who must be an admin
-     * @return an unmodifiable list of stock changes, oldest first
-     * @throws IllegalStateException if the user is not an admin
-     */
-    public List<StockChange> getStockHistory(User admin) {
-        requireAdmin(admin);
-        return List.copyOf(stockHistory);
-    }
-
     private void requireAdmin(User user) {
         if (user == null || !user.isAdmin()) {
             throw new IllegalStateException("Only admins can manage products.");
         }
+    }
+
+    private void requireActiveCategory(ProductDetails details) {
+        if (details == null) {
+            throw new IllegalArgumentException("Product details must not be empty.");
+        }
+        categoryService.getActiveCategory(details.category().getId());
     }
 }

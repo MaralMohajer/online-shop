@@ -1,0 +1,67 @@
+@startuml
+title Object diagram - one paid Clean Code order
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam object {
+  BackgroundColor #F5F9FC
+  BorderColor #32627A
+  ArrowColor #32627A
+  FontColor #183747
+}
+
+object "customer:User" as customer {
+  id = "u1..."
+  role = CUSTOMER
+}
+object "home:Address" as home {
+  receiverName = "Sara Ahmadi"
+  city = "Tehran"
+  title = "Home"
+}
+object "cart:Cart" as cart {
+  ownerId = "u1..."
+  items = empty
+}
+object "order:Order" as order {
+  id = "o1..."
+  customerId = "u1..."
+  status = PAID
+}
+object "line:OrderItem" as line {
+  productId = "p1..."
+  productName = "Clean Code"
+  unitPrice = 35.50
+  quantity = 2
+}
+object "payment:Payment" as payment {
+  orderId = "o1..."
+  amount = 71.00
+  status = SUCCESSFUL
+}
+object "book:Product" as book {
+  id = "p1..."
+  name = "Clean Code"
+  stock = 18
+}
+object "books:Category" as books {
+  name = "Books"
+  active = true
+}
+
+customer *-- home : addresses["Home"]
+order --> home : shippingAddress
+order *-- line : items[0]
+order *-- payment : payments[0]
+book --> books : category
+
+note bottom of order
+  Snapshot immediately after a successful purchase of 2 books.
+  The cart was cleared at checkout; stock went from 20 to 18.
+end note
+note bottom of line
+  IDs are shortened for readability. Equal IDs identify related
+  objects; OrderItem has no live link to Product.
+end note
+@enduml
